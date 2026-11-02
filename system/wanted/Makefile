@@ -127,6 +127,13 @@ CSRCS += vfs.c vfs-9p.c vfs-config.c vfs-devfs.c vfs-netfs.c vfs-null.c \
 VPATH   += engine/src/vfs
 DEPPATH += --dep-path engine/src/vfs
 
+# Drivers the engine's .config enables. The sources above are compiled
+# unconditionally; these are compiled only when the generated configuration
+# selects them.
+ifeq ($(shell sed -n 's/^CONFIG_WANTED_VFS_FB=y$$/y/p' $(WANTED_DOTCONFIG)),y)
+CSRCS += vfs-fb.c
+endif
+
 CSRCS += wasi-vfs.c wasi-poll.c
 VPATH   += engine/src/wasi
 DEPPATH += --dep-path engine/src/wasi
