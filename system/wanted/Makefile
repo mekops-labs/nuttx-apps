@@ -14,32 +14,6 @@
 
 include $(APPDIR)/Make.defs
 
-# --- Vendored WAMR --------------------------------------------------------
-# Match the host/Linux engine build (src/CMakeLists.txt): classic interpreter
-# plus libc-builtin; AOT, fast-interp, libc-wasi, multi-module and shared
-# memory are off. wamr.mk keys off these CONFIG_* make variables.
-CONFIG_INTERPRETERS_WAMR_CLASSIC      = y
-CONFIG_INTERPRETERS_WAMR_LIBC_BUILTIN = y
-# Bulk memory (memory.copy/fill/init, opcodes fc 08-0b) and reference types are
-# on by default in WAMR's CMake build (the host engine build), and modern
-# clang/wasi-sdk emits them, so the supervisor/wapp images require them. The
-# NuttX wamr.mk defaults both OFF — enable them to match the host feature set.
-CONFIG_INTERPRETERS_WAMR_BULK_MEMORY  = y
-CONFIG_INTERPRETERS_WAMR_REF_TYPES    = y
-# Thread manager: the host CMake build enables it by default, and the
-# interpreter's terminate check (WASM_SUSPEND_FLAG_TERMINATE) is compiled in
-# only when it is on. Without it wasm_runtime_terminate sets a flag nothing
-# ever reads, so a cooperative stop (PlatformWappStop) never ends the wapp and
-# the engine's supervisor loop runs forever. Enable it to match the host.
-CONFIG_INTERPRETERS_WAMR_THREAD_MGR   = y
-
-WAMR_BUILD_INTERP = 1
-
--include wamr/product-mini/platforms/nuttx/wamr.mk
-
-VPATH   += wamr/product-mini/platforms/nuttx
-DEPPATH += --dep-path wamr/product-mini/platforms/nuttx
-
 # --- Engine include paths -------------------------------------------------
 CFLAGS += -Iengine/include
 CFLAGS += -Iengine/src/include
@@ -101,6 +75,37 @@ endif
 # per-word matching mishandles a multi-word quoted value).
 WANTED_SEED_WAPPS := $(strip $(subst ",,\
   $(shell sed -n 's/^CONFIG_WANTED_SEED_WAPPS=//p' $(WANTED_DOTCONFIG))))
+
+# --- Vendored WAMR --------------------------------------------------------
+# Match the host/Linux engine build (src/CMakeLists.txt): the interpreter the
+# engine's .config selects, plus libc-builtin; AOT, libc-wasi, multi-module and
+# shared memory are off. wamr.mk keys off these CONFIG_* make variables. It
+# follows the engine configuration, so it comes after that is generated.
+ifeq ($(shell sed -n 's/^CONFIG_WANTED_WAMR_INTERP_FAST=y$$/y/p' $(WANTED_DOTCONFIG)),y)
+CONFIG_INTERPRETERS_WAMR_FAST         = y
+else
+CONFIG_INTERPRETERS_WAMR_CLASSIC      = y
+endif
+CONFIG_INTERPRETERS_WAMR_LIBC_BUILTIN = y
+# Bulk memory (memory.copy/fill/init, opcodes fc 08-0b) and reference types are
+# on by default in WAMR's CMake build (the host engine build), and modern
+# clang/wasi-sdk emits them, so the supervisor/wapp images require them. The
+# NuttX wamr.mk defaults both OFF — enable them to match the host feature set.
+CONFIG_INTERPRETERS_WAMR_BULK_MEMORY  = y
+CONFIG_INTERPRETERS_WAMR_REF_TYPES    = y
+# Thread manager: the host CMake build enables it by default, and the
+# interpreter's terminate check (WASM_SUSPEND_FLAG_TERMINATE) is compiled in
+# only when it is on. Without it wasm_runtime_terminate sets a flag nothing
+# ever reads, so a cooperative stop (PlatformWappStop) never ends the wapp and
+# the engine's supervisor loop runs forever. Enable it to match the host.
+CONFIG_INTERPRETERS_WAMR_THREAD_MGR   = y
+
+WAMR_BUILD_INTERP = 1
+
+-include wamr/product-mini/platforms/nuttx/wamr.mk
+
+VPATH   += wamr/product-mini/platforms/nuttx
+DEPPATH += --dep-path wamr/product-mini/platforms/nuttx
 
 # Override object SUFFIX to be stable regardless of build path (fixes CI
 # failures with long absolute paths in CWD mangled by Application.mk)
