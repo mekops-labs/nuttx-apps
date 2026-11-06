@@ -175,7 +175,7 @@ DEPPATH += --dep-path engine/platform/nuttx/api
 # --- Shared POSIX platform layer (also compiled by the Linux engine build) --
 CSRCS   += mutex.c clock.c fs.c socket.c registry-fs.c registry-stores.c \
            file-map.c wapps-image.c sha256.c \
-           wake.c ready.c persist-mem.c reset-reason.c
+           wake.c ready.c ready-event.c persist-mem.c reset-reason.c
 ifeq ($(CONFIG_SYSTEM_WANTED_TLS),y)
 CSRCS   += ssocket-mbedtls.c
 endif
