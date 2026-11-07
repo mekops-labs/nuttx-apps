@@ -138,6 +138,9 @@ DEPPATH += --dep-path engine/src/vfs
 ifeq ($(shell sed -n 's/^CONFIG_WANTED_VFS_FB=y$$/y/p' $(WANTED_DOTCONFIG)),y)
 CSRCS += vfs-fb.c
 endif
+ifeq ($(shell sed -n 's/^CONFIG_WANTED_VFS_WBUS=y$$/y/p' $(WANTED_DOTCONFIG)),y)
+CSRCS += vfs-wbus.c
+endif
 
 CSRCS += wasi-vfs.c wasi-poll.c
 VPATH   += engine/src/wasi
