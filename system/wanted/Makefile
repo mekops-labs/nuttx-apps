@@ -118,7 +118,7 @@ CFLAGS += -DWANTED_VERSION=\"$(WANTED_VERSION)\"
 # --- Engine core ----------------------------------------------------------
 CSRCS += wanted_malloc.c wanted.c wanted_wasm_api.c wanted-vfs-api.c log-store.c \
          wanted-image-verify.c registry.c registry-record.c \
-         version.c extra-drivers-none.c
+         version.c extra-drivers-none.c wapp-burst.c
 VPATH   += engine/src
 DEPPATH += --dep-path engine/src
 
@@ -178,7 +178,8 @@ DEPPATH += --dep-path engine/platform/nuttx/api
 # --- Shared POSIX platform layer (also compiled by the Linux engine build) --
 CSRCS   += mutex.c clock.c fs.c socket.c registry-fs.c registry-stores.c \
            file-map.c wapps-image.c sha256.c \
-           wake.c ready.c ready-event.c persist-mem.c reset-reason.c
+           wake.c ready.c ready-event.c persist-mem.c reset-reason.c \
+           thread.c thread-data.c
 ifeq ($(CONFIG_SYSTEM_WANTED_TLS),y)
 CSRCS   += ssocket-mbedtls.c
 endif
