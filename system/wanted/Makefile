@@ -141,6 +141,9 @@ endif
 ifeq ($(shell sed -n 's/^CONFIG_WANTED_VFS_WBUS=y$$/y/p' $(WANTED_DOTCONFIG)),y)
 CSRCS += vfs-wbus.c
 endif
+ifeq ($(shell sed -n 's/^CONFIG_WANTED_VFS_CRYPTO=y$$/y/p' $(WANTED_DOTCONFIG)),y)
+CSRCS += vfs-crypto.c crypto-none.c
+endif
 
 CSRCS += wasi-vfs.c wasi-poll.c
 VPATH   += engine/src/wasi
