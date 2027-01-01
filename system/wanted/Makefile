@@ -126,8 +126,8 @@ CSRCS += vfs.c vfs-9p.c vfs-config.c vfs-devfs.c vfs-netfs.c vfs-null.c \
          vfs-log.c vfs-logmount.c vfs-pipe.c vfs-procfs.c vfs-procfs-wapps.c \
          vfs-procfs-net.c \
          vfs-stdio.c vfs-tarfs.c vfs-socket.c \
-         vfs-wanted.c vfs-wanted-config.c vfs-wanted-wapps.c \
-         vfs-wanted-registry.c vfs-virtual.c \
+         vfs-wanted.c vfs-wanted-config.c vfs-wanted-events.c \
+         vfs-wanted-wapps.c vfs-wanted-registry.c vfs-virtual.c \
          vfs-sha256.c vfs-ed25519.c vfs-inflate.c vfs-gpio.c vfs-uart.c vfs-ota.c
 VPATH   += engine/src/vfs
 DEPPATH += --dep-path engine/src/vfs
